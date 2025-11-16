@@ -12,11 +12,16 @@ logger = logging.getLogger(__name__)
 class GitLabProvider:
     """Provider for GitLab integration using glab CLI."""
 
+    # READ-ONLY MODE: Prevent any write operations to GitLab
+    # Set to False to enable write operations (create/update issues, merge requests, etc.)
+    READ_ONLY = True
+
     def __init__(self):
         """Initialize GitLab provider."""
         self.available = self._check_glab_available()
         if self.available:
-            logger.info("GitLab provider initialized (glab CLI found)")
+            mode = "read-only mode" if self.READ_ONLY else "read-write mode"
+            logger.info(f"GitLab provider initialized (glab CLI found, {mode})")
         else:
             logger.warning("GitLab provider unavailable (glab CLI not found)")
 
@@ -170,6 +175,12 @@ class GitLabProvider:
         Returns:
             Created issue details
         """
+        if self.READ_ONLY:
+            raise RuntimeError(
+                "GitLab write operations are disabled (READ_ONLY mode). "
+                "Cannot create issues. Set READ_ONLY=False in gitlab.py to enable writes."
+            )
+
         args = ["issue", "create", "--repo", project, "--title", title, "--output", "json"]
 
         if description:
@@ -211,6 +222,12 @@ class GitLabProvider:
         Returns:
             Updated issue details
         """
+        if self.READ_ONLY:
+            raise RuntimeError(
+                "GitLab write operations are disabled (READ_ONLY mode). "
+                "Cannot update issues. Set READ_ONLY=False in gitlab.py to enable writes."
+            )
+
         args = ["issue", "update", issue_id, "--repo", project, "--output", "json"]
 
         if title:

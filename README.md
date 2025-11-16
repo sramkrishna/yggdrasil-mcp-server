@@ -7,11 +7,12 @@ Named after Yggdrasil, the world tree in Norse mythology that connects all the n
 ## Features
 
 ### GitLab Integration
+- **Read-only mode by default** - write operations disabled for safety
 - List issues across projects
-- Create and update issues
-- Manage merge requests
+- View merge requests
 - Query project information
-- Link issues to Planify tasks
+- ~~Create and update issues~~ (disabled in read-only mode)
+  - To enable writes: Set `READ_ONLY = False` in `providers/gitlab.py`
 
 ### GitHub Integration (Coming Soon)
 - List issues across repositories
@@ -57,24 +58,27 @@ args = ["-m", "yggdrasil_mcp_server.server"]
 
 ## Usage
 
-Via Hugin:
+Via Hugin (read-only mode):
 
 ```
 "Show me my open GitLab issues"
-"Create a GitLab issue in myproject: Add new feature"
-"List merge requests waiting for my review"
-"Link GitLab issue #42 to my Planify task 'Implement feature'"
+"What merge requests need my review?"
+"Show me issues in the Teams/Fundraising project"
+"Get details about GitLab issue #42 in my-project"
 ```
+
+Note: Create/update operations are disabled by default for safety.
 
 ## Tools Provided
 
-### GitLab
+### GitLab (Read-Only Mode)
 - `list_gitlab_issues` - List issues with filtering
 - `get_gitlab_issue` - Get detailed issue information
-- `create_gitlab_issue` - Create new issue
-- `update_gitlab_issue` - Update existing issue
-- `list_gitlab_mrs` - List merge requests
+- `list_gitlab_merge_requests` - List merge requests
 - `list_gitlab_projects` - List your projects
+- `get_gitlab_project` - Get project details
+- ~~`create_gitlab_issue`~~ - DISABLED (read-only mode)
+- ~~`update_gitlab_issue`~~ - DISABLED (read-only mode)
 
 ### Cross-Platform
 - `link_issue_to_task` - Link Git issue to Planify task (stored in Muninn)

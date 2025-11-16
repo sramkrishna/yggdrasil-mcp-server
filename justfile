@@ -1,8 +1,8 @@
 # Yggdrasil MCP Server - justfile
 # Git hosting integration (GitHub, GitLab) using gh and glab CLI tools
 
-# Python to use (prefer 3.13+)
-python := `which python3.13 || which python3.14 || which python3`
+# Python to use (requires Python 3.13)
+python := "python3.13"
 
 # Default recipe
 default:

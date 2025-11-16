@@ -36,7 +36,8 @@ async def handle_list_tools() -> list[types.Tool]:
 
     # GitLab tools
     if gitlab_provider.available:
-        tools.extend([
+        # Read-only GitLab tools (always available)
+        gitlab_read_tools = [
             types.Tool(
                 name="list_gitlab_issues",
                 description="List GitLab issues with filtering options. Can filter by project, assignee, state, and labels.",
@@ -87,9 +88,13 @@ async def handle_list_tools() -> list[types.Tool]:
                     "required": ["issue_id"],
                 },
             ),
+        ]
+
+        # Write tools (only available if not in READ_ONLY mode)
+        gitlab_write_tools = [
             types.Tool(
                 name="create_gitlab_issue",
-                description="Create a new GitLab issue",
+                description="Create a new GitLab issue (DISABLED in read-only mode)",
                 inputSchema={
                     "type": "object",
                     "properties": {
@@ -162,6 +167,10 @@ async def handle_list_tools() -> list[types.Tool]:
                     "required": ["issue_id", "project"],
                 },
             ),
+        ]
+
+        # Add remaining read-only tools (merge requests, projects)
+        gitlab_read_tools.extend([
             types.Tool(
                 name="list_gitlab_merge_requests",
                 description="List GitLab merge requests with filtering options",
@@ -242,6 +251,16 @@ async def handle_list_tools() -> list[types.Tool]:
                 },
             ),
         ])
+
+        # Add read-only tools
+        tools.extend(gitlab_read_tools)
+
+        # Only add write tools if not in READ_ONLY mode
+        if not gitlab_provider.READ_ONLY:
+            tools.extend(gitlab_write_tools)
+            logger.info("GitLab write tools enabled (create_gitlab_issue, update_gitlab_issue)")
+        else:
+            logger.info("GitLab write tools DISABLED (read-only mode)")
 
     return tools
 
